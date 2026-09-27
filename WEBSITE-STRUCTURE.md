@@ -34,7 +34,7 @@ The `.dark` block in `app/globals.css` is dead: it holds green hues from a previ
 
 - **The mobile menu must stay a sibling of `<header>`, never a child.** The scrolled header applies `backdrop-filter`, which creates a containing block that breaks `position: fixed` descendants. `components/ui/header-2.tsx` carries the comment; keep the structure.
 - **`robots.txt` and `sitemap.xml` sit at the repo root, so Next.js does not serve them** — both 404 in production. Fixing means moving them into `public/` or replacing them with `app/robots.ts` / `app/sitemap.ts`. The sitemap also still lists only the homepage, from the single-page era.
-- **`README.md`, `styles.css`, and `script.js` describe a site that no longer exists** — the original vanilla HTML/CSS/JS version, whose `index.html` was deleted in `6495b0c`. Do not treat the README's "Stack" or "Edit Guide" sections as current.
+- **`styles.css` and `script.js` describe a site that no longer exists** — the original vanilla HTML/CSS/JS version, whose `index.html` was deleted in `6495b0c`. Nothing loads them.
 - **`components/ui/demo.tsx` and `components/ui/cinematic-hero.tsx` are unreferenced.** Nothing imports them.
 - **`.DS_Store` is tracked** despite being gitignored, so `git status` is permanently dirty. Leave it out of commits.
 - **The world map fetches its topology from jsDelivr at runtime** (`world-atlas@2/countries-110m.json`), and `d3` / `topojson-client` are dynamically imported inside the effect to keep the bundle small. It renders nothing offline.
