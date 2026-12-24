@@ -76,14 +76,13 @@ public/                served at the site root
   assets/docs/         PDFs and other customer downloads (see public/assets/README.md)
   assets/images/       photography and artwork
   assets/images/hero/  the four showcase images — PLACEHOLDER illustrations
-  geo/                 countries-110m.json, served locally for the hero globe
+  geo/                 countries-110m.json, served locally for the hero globe and world map
   (root)               favicons, icons, TYB_logo.jpeg — fixed paths, leave in place
 docs/                  domain, Search Console, SEO-migration, launch-QA checklists
 PRD.md                 v1 product goals — written for the old single-page site
 
 README.md              Human-facing orientation: quick start, common tasks, known issues
 styles.css, script.js  STALE — leftovers of the deleted vanilla-HTML site; nothing loads them
-robots.txt, sitemap.xml  BROKEN LOCATION — at repo root, so Next.js never serves them
 ```
 
 Import alias: `@/*` → repo root (`@/components/ui/header-2`, `@/lib/translations`).
@@ -121,18 +120,13 @@ Dead keys, present in all three languages but referenced nowhere: `hero.headline
 
 ### Language state
 
-`language` is React state in `components/ui/language-context.tsx`, initialised to `'en'`. It does **not** persist — a reload resets to English. There is no `?lang=` handling, no `localStorage`, no cookie, no i18n routing. Note the mismatch: `app/layout.tsx` advertises `alternates.languages['zh'] = '/?lang=zh'`, a URL nothing implements. Adding persistence means implementing that URL contract too.
+`language` is React state in `components/ui/language-context.tsx`, initialised to `'en'`. It does **not** persist — a reload resets to English. There is no `?lang=` handling, no `localStorage`, no cookie, no i18n routing. No `hreflang` is advertised, because Chinese and Thai have no URLs of their own; add it only alongside real per-language URLs.
 
 ## 5. Every page is a client component
 
 All five `page.tsx` files start with `'use client'` because they consume the language context.
 
-**Consequence: a page cannot export `metadata`.** Only `app/layout.tsx` does, so all five routes currently share one `<title>` and description. To give a route its own metadata, split it:
-
-```
-app/about/page.tsx      → server component, exports metadata, renders <AboutContent />
-app/about/content.tsx   → 'use client', holds the JSX and useLanguage()
-```
+**Consequence: a page cannot export `metadata`.** Each interior route has a small server `layout.tsx` beside its page that exports its title, description and canonical URL; the homepage uses the defaults in `app/layout.tsx`.
 
 Because copy is per-language client state and metadata is static, per-route metadata can only be written in one language. Default to English and flag it.
 
@@ -172,7 +166,7 @@ Then alternate `py-24 bg-white` and `py-24 bg-[#EDF2FA]` content sections. Conta
 - **`Header`** — sticky, `z-50`. `useScroll(10)` swaps a solid white bar for a translucent blurred one. Active link via `usePathname()`: `/` matches exactly, others by `startsWith`. Locks `document.body.overflow` while the mobile menu is open, and closes the menu on route change.
 - **The mobile menu must stay a sibling of `<header>`, never a child.** The scrolled header applies `backdrop-filter`, which creates a containing block that breaks `position: fixed` descendants. This was fixed in `92c72c0` and the reasoning is commented in the file — preserve the structure.
 - **`LanguageSwitcher`** lives inside `header-2.tsx` (both desktop and mobile render one). Options are hardcoded there: adding a language means editing this array *and* `Language` in `lib/translations.ts` *and* adding a full translation object.
-- **`WorldMap`** — takes its coordinates from `lib/locations.ts` (it no longer holds its own table). `useEffect` dynamically imports `d3` and `topojson-client`, then fetches `world-atlas@2/countries-110m.json` **from jsDelivr at runtime**. A failed fetch is swallowed and renders an empty box, so the map is blank offline. Rebuilds on a 250 ms-debounced window resize and on `locations` change (i.e. on language switch). Marker geometry, gradients, glow filter, and tooltip are all imperative d3; the pulse animation is the `.map-pulse` class in `globals.css`.
+- **`WorldMap`** — takes its coordinates from `lib/locations.ts` (it no longer holds its own table). `useEffect` dynamically imports `d3` and `topojson-client`, then fetches `/geo/countries-110m.json`. A failed fetch is swallowed and renders an empty box. Rebuilds on a 250 ms-debounced window resize and on `locations` change (i.e. on language switch). Marker geometry, gradients, glow filter, and tooltip are all imperative d3; the pulse animation is the `.map-pulse` class in `globals.css`.
 - **`HeroGlobe`** — the sphere is greyscale; the only colour on it is the trade network. It draws every location from `TRADE_LOCATIONS` as a node (the HQ in gold with two rings, the rest as pale dots), joins the HQ to each of the other twelve by a great-circle route, and runs a gold beam outward along one route after another (1.3s of travel, launched 1.5s apart — deliberately longer than the travel time, so exactly one beam is ever in the air and the set comes round every 18s). Nodes and beam heads are culled past the horizon and fade toward the limb, so roughly a third of each rotation faces the empty Pacific. Beams are motion, so they stop under `prefers-reduced-motion` while the routes and nodes stay. A real sphere, not a spun image: each frame advances `projection.rotate()` on a d3 `geoOrthographic` projection drawn to a 2-D canvas, so the land crosses a silhouette that never moves. Reuses the repo's existing `d3` + `topojson-client` (no graphics library was added) and needs no WebGL. Route samples are computed once, not per frame. One axial turn takes 100s. Geometry lives in the constants at the top of the file: the canvas box is a square whose centre sits on the container's right edge, so exactly half the sphere is on screen and the visible half spans ~50% of the hero's width at every viewport; `sideFor()` picks the square's side, switching to a stacked-band formula below 768px. It reads topology from `/geo/countries-110m.json` and falls back to jsDelivr, then to an ocean-only sphere; a CSS gradient sphere sits underneath as the static fallback. Spins only while on screen, tab-visible, and `prefers-reduced-motion` is not set. `aria-hidden`, so it never enters the focus order.
 - **`Button`** — standard shadcn/cva component. Use `asChild` to wrap a `next/link`: `<Button asChild><Link href="/contact">…</Link></Button>`. `buttonVariants({ variant, size })` is used directly on `Link`s in the nav.
 - **Logo** uses a plain `<img src="/TYB_logo.jpeg">` in both header and footer, not `next/image`.
@@ -181,12 +175,10 @@ Then alternate `py-24 bg-white` and `py-24 bg-[#EDF2FA]` content sections. Conta
 
 Fix these only when asked; do not let them mislead you.
 
-1. **`robots.txt` and `sitemap.xml` sit at the repo root, so both 404 in production.** Next.js serves static files only from `public/`. Fix by moving them to `public/` or replacing them with `app/robots.ts` / `app/sitemap.ts`. The sitemap also still lists only the homepage from the single-page era and references the unimplemented `/?lang=zh`.
-2. **`styles.css` and `script.js` are orphaned** from the vanilla HTML/CSS/JS version of this site, whose `index.html` was deleted in `6495b0c`. Nothing imports or loads them.
-3. **`components/ui/demo.tsx` and `components/ui/cinematic-hero.tsx` are unreferenced.**
-4. **`.DS_Store` is tracked** despite being gitignored, so `git status` is permanently dirty. Keep it out of commits (`git add` specific paths, never `git add -A`).
-5. **All five routes share one title/description** — see §5.
-6. **`PRD.md` scope is outdated** — it describes a single-page site with sections that no longer exist (Sustainability) and nav names since renamed.
+1. **`styles.css` and `script.js` are orphaned** from the vanilla HTML/CSS/JS version of this site, whose `index.html` was deleted in `6495b0c`. Nothing imports or loads them.
+2. **`components/ui/demo.tsx` and `components/ui/cinematic-hero.tsx` are unreferenced.**
+3. **`.DS_Store` is tracked** despite being gitignored, so `git status` is permanently dirty. Keep it out of commits (`git add` specific paths, never `git add -A`).
+4. **`PRD.md` scope is outdated** — it describes a single-page site with sections that no longer exist (Sustainability) and nav names since renamed.
 
 ## 9. Git and deploy
 
@@ -196,6 +188,6 @@ Fix these only when asked; do not let them mislead you.
 
 - **Change wording** → `lib/translations.ts` only, all three languages. No component edit.
 - **Add a section to an existing page** → add its keys to all three languages, then add the section to that `page.tsx` following §6's rhythm.
-- **Add a page** → `app/<route>/page.tsx` with `'use client'`, a `t.<route>` translation block in all three languages, a link in the `links` array in `header-2.tsx`, and usually one in `site-footer.tsx`'s quick links. Consider the §5 split if it needs its own metadata.
+- **Add a page** → `app/<route>/page.tsx` with `'use client'`, a `t.<route>` translation block in all three languages, a link in the `links` array in `header-2.tsx`, and usually one in `site-footer.tsx`'s quick links. Add an `app/<route>/layout.tsx` for its metadata (§5) and the route to `app/sitemap.ts`.
 - **Add a map city** → coordinates into `TRADE_LOCATIONS` in `lib/locations.ts` *and* a label at the same index in all three `map.locations` arrays. Both the world map and the hero globe pick it up.
 - **Add a language** → `Language` union in `translations.ts`, a full fourth translation object, and the `options` array in `header-2.tsx`.

@@ -16,11 +16,11 @@ Five pages, each a folder under `app/`: `/` (hero — a business-image showcase 
 
 Three parallel objects — `en`, `zh`, `th` — with identical shapes. Pages read strings through `useLanguage()` and render `{t.section.key}`; **no user-facing string is ever written in JSX.** Adding or renaming a key means editing all three language objects in the same commit, or the site breaks in the untouched languages (`Translations` is typed off `en`, so `zh`/`th` gaps surface as type errors — run `npx tsc --noEmit`).
 
-Language is React state only (`components/ui/language-context.tsx`). It resets to `en` on reload — no URL param, no `localStorage`. The root metadata advertises an `hreflang` for `/?lang=zh`, but nothing reads that param; wiring persistence means wiring that URL contract too.
+Language is React state only (`components/ui/language-context.tsx`). It resets to `en` on reload — no URL param, no `localStorage`.
 
 ## Every page is a client component
 
-`'use client'` sits at the top of all five pages because they consume the language context. Consequence: **a page cannot export `metadata`** — only `app/layout.tsx` does, so all five routes currently share one title and description. To give a route its own metadata, split it: a server `page.tsx` that exports `metadata` and renders a `'use client'` child holding the content.
+`'use client'` sits at the top of all five pages because they consume the language context. Consequence: **a page cannot export `metadata`**, so each interior route has a server `layout.tsx` beside it that exports its title, description and canonical URL.
 
 ## Visual conventions
 
@@ -33,11 +33,10 @@ The `.dark` block in `app/globals.css` is dead: it holds green hues from a previ
 ## Gotchas
 
 - **The mobile menu must stay a sibling of `<header>`, never a child.** The scrolled header applies `backdrop-filter`, which creates a containing block that breaks `position: fixed` descendants. `components/ui/header-2.tsx` carries the comment; keep the structure.
-- **`robots.txt` and `sitemap.xml` sit at the repo root, so Next.js does not serve them** — both 404 in production. Fixing means moving them into `public/` or replacing them with `app/robots.ts` / `app/sitemap.ts`. The sitemap also still lists only the homepage, from the single-page era.
 - **`styles.css` and `script.js` describe a site that no longer exists** — the original vanilla HTML/CSS/JS version, whose `index.html` was deleted in `6495b0c`. Nothing loads them.
 - **`components/ui/demo.tsx` and `components/ui/cinematic-hero.tsx` are unreferenced.** Nothing imports them.
 - **`.DS_Store` is tracked** despite being gitignored, so `git status` is permanently dirty. Leave it out of commits.
-- **The world map fetches its topology from jsDelivr at runtime** (`world-atlas@2/countries-110m.json`), and `d3` / `topojson-client` are dynamically imported inside the effect to keep the bundle small. It renders nothing offline.
+- **The world map and globe load `/geo/countries-110m.json`**, and `d3` / `topojson-client` are dynamically imported inside the effect to keep the bundle small.
 
 ## Background
 

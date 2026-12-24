@@ -130,14 +130,14 @@ export function Header() {
                     </Link>
 
                     {/* Desktop nav */}
-                    <div className="hidden items-center gap-1 md:flex">
+                    <div className="hidden items-center gap-1 lg:flex">
                         {links.map((link) => (
                             <Link
                                 key={link.href}
                                 href={link.href}
                                 className={cn(
                                     buttonVariants({ variant: 'ghost', size: 'sm' }),
-                                    'px-4 text-sm font-medium transition-colors',
+                                    'px-3 text-sm font-medium transition-colors xl:px-4',
                                     isActive(link.href)
                                         ? 'text-foreground bg-accent/60'
                                         : 'text-muted-foreground hover:text-foreground',
@@ -154,9 +154,15 @@ export function Header() {
                     </div>
 
                     {/* Mobile hamburger */}
-                    <div className="flex items-center gap-1 md:hidden">
+                    <div className="flex items-center gap-1 lg:hidden">
                         <LanguageSwitcher />
-                        <Button size="icon" variant="outline" onClick={() => setOpen((v) => !v)}>
+                        <Button
+                            size="icon"
+                            variant="outline"
+                            onClick={() => setOpen((v) => !v)}
+                            aria-label={open ? 'Close menu' : 'Open menu'}
+                            aria-expanded={open}
+                        >
                             <MenuToggleIcon open={open} className="size-5" duration={300} />
                         </Button>
                     </div>
@@ -175,7 +181,7 @@ export function Header() {
             <div
                 aria-hidden={!open}
                 className={cn(
-                    'fixed inset-0 top-16 z-40 bg-background border-t border-border md:hidden',
+                    'fixed inset-0 top-16 z-40 bg-background border-t border-border lg:hidden',
                     open ? 'flex flex-col' : 'hidden',
                 )}
             >

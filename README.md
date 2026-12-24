@@ -167,11 +167,8 @@ what publishes.
 
 - **The four hero showcase images are placeholder illustrations.** The repository holds
   no photography of real TYB sites. Replace them before treating the homepage as final.
-- **`robots.txt` and `sitemap.xml` sit at the repository root**, so Next.js never serves
-  them and both return 404 in production. They need to move into `public/`. The sitemap
-  also still lists only the homepage, from when the site was a single page.
-- **All five pages share one browser title and description**, because every page is a
-  client component and so cannot declare its own metadata.
+- **Search engines only see English.** The language switch is browser state, so the
+  Chinese and Thai text has no URL of its own to index.
 - **`styles.css` and `script.js` at the root are dead files** left over from the original
   hand-written HTML version of this site. Nothing loads them.
 

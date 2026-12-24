@@ -26,6 +26,10 @@ const HERO_IMAGES = [
     '/assets/images/hero/04-metals.svg',
 ];
 
+/** Fades the showcase to nothing on all four sides, so no edge is visible. */
+const SHOWCASE_MASK =
+    'linear-gradient(to right, transparent, #000 40%, #000 60%, transparent), linear-gradient(to bottom, transparent, #000 35%, #000 50%, transparent)';
+
 export default function Home() {
     const { t, language } = useLanguage();
     const heroRef = useRef<HTMLDivElement>(null);
@@ -96,7 +100,15 @@ export default function Home() {
                         {/* ── Showcase: the active image sits behind the copy and
                             dissolves into the navy, so there is no card edge. ── */}
                         <div className="relative">
-                            <div className="pointer-events-none absolute inset-x-0 -top-8 bottom-0 overflow-hidden md:-left-8 md:-top-14">
+                            <div
+                                className="pointer-events-none absolute -left-4 -right-4 -top-12 bottom-0 overflow-hidden md:-left-6 md:right-0 md:-top-16 lg:-top-20"
+                                style={{
+                                    maskImage: SHOWCASE_MASK,
+                                    WebkitMaskImage: SHOWCASE_MASK,
+                                    maskComposite: 'intersect',
+                                    WebkitMaskComposite: 'source-in',
+                                }}
+                            >
                                 {HERO_IMAGES.map((src, i) => (
                                     <img
                                         key={src}
@@ -113,10 +125,9 @@ export default function Home() {
                                         )}
                                     />
                                 ))}
-                                {/* Scrims: image readable at the top, pure navy by the bottom,
-                                    and blended toward the globe on the right. */}
-                                <div className="absolute inset-0 bg-gradient-to-b from-[#0A1628]/15 via-[#0A1628]/75 to-[#0A1628]" />
-                                <div className="absolute inset-0 bg-gradient-to-r from-[#0A1628]/45 via-[#0A1628]/60 to-[#0A1628]/95" />
+                                {/* Scrim: clear at the top, darkening behind the copy. The mask
+                                    above handles the edges, so nothing here needs to. */}
+                                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0A1628]/60 to-[#0A1628]" />
                             </div>
 
                             <div className="relative">
@@ -127,14 +138,16 @@ export default function Home() {
                                     {t.hero.kicker}
                                 </p>
 
-                                <div className="mb-5 max-w-3xl">
-                                    <div className="overflow-hidden">
-                                        <h1 id="hero-line1" className="text-4xl font-bold leading-[1.06] text-white sm:text-5xl lg:text-6xl">
+                                {/* The bottom padding keeps descenders (g, y, p) inside the
+                                    overflow-hidden boxes the entrance animation needs. */}
+                                <div className="mb-3 max-w-3xl">
+                                    <div className="-mb-[0.6rem] overflow-hidden">
+                                        <h1 id="hero-line1" className="pb-[0.6rem] text-4xl font-bold leading-[1.06] text-white sm:text-5xl lg:text-6xl">
                                             {t.hero.line1}
                                         </h1>
                                     </div>
                                     <div className="overflow-hidden">
-                                        <h1 id="hero-line2" className="text-4xl font-bold leading-[1.06] sm:text-5xl lg:text-6xl" style={{ color: '#C9A84C' }}>
+                                        <h1 id="hero-line2" className="pb-[0.6rem] text-4xl font-bold leading-[1.06] sm:text-5xl lg:text-6xl" style={{ color: '#C9A84C' }}>
                                             {t.hero.line2}
                                         </h1>
                                     </div>

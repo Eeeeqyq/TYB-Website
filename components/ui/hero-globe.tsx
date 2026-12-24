@@ -183,13 +183,15 @@ export default function HeroGlobe() {
             ctx.clearRect(0, 0, side, side);
 
             // ── Atmosphere: a restrained neutral halo just outside the limb ──
-            const halo = ctx.createRadialGradient(c, c, radius * 0.96, c, c, radius * 1.16);
+            //    It must fade out within the canvas, or the edge shows as a vertical line.
+            const haloRadius = side / 2;
+            const halo = ctx.createRadialGradient(c, c, radius * 0.96, c, c, haloRadius);
             halo.addColorStop(0, 'rgba(190,199,210,0.26)');
             halo.addColorStop(0.45, 'rgba(160,170,182,0.10)');
             halo.addColorStop(1, 'rgba(160,170,182,0)');
             ctx.fillStyle = halo;
             ctx.beginPath();
-            ctx.arc(c, c, radius * 1.16, 0, Math.PI * 2);
+            ctx.arc(c, c, haloRadius, 0, Math.PI * 2);
             ctx.fill();
 
             // ── Ocean: lit from the upper left, deepening toward the limb ──

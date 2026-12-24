@@ -46,11 +46,9 @@ export function WorldMap({ locations }: WorldMapProps) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             let world: any;
             try {
-                world = await d3.json(
-                    'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json',
-                );
+                world = await d3.json('/geo/countries-110m.json');
             } catch {
-                return; // silently fail — no map if CDN is unreachable
+                return; // silently fail — no map if the file is unreachable
             }
             if (cancelled || !svgEl) return;
 
