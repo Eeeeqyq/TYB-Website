@@ -38,6 +38,9 @@ export default function Home() {
     // Cinematic entrance animation — replays on language switch
     useEffect(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // On phones the script often lands after the text has painted, so animating it in
+        // makes the headline vanish and reappear.
+        if (window.matchMedia('(max-width: 767px)').matches) return;
 
         let ctx: { revert: () => void } | null = null;
         import('gsap').then(({ gsap }) => {
@@ -78,7 +81,7 @@ export default function Home() {
                 western half reaches into the page. Clipped here, never page-wide. */}
             <section
                 ref={heroRef}
-                className="relative flex min-h-[calc(100vh-4rem)] flex-col overflow-hidden bg-[#0A1628] md:block"
+                className="relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden bg-[#0A1628] md:block"
             >
                 <div
                     className="pointer-events-none absolute inset-0 opacity-40"
@@ -90,7 +93,7 @@ export default function Home() {
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0A1628] via-[#0d2744]/80 to-[#071422]" />
 
                 {/* Globe layer — an overlay on desktop, its own band below the copy on phones. */}
-                <div className="relative order-2 h-[36vh] min-h-[230px] w-full md:absolute md:inset-0 md:order-none md:h-auto md:min-h-0">
+                <div className="relative order-2 mb-10 h-[84vw] w-full md:absolute md:inset-0 md:order-none md:mb-0 md:h-auto md:min-h-0">
                     <HeroGlobe />
                 </div>
 
@@ -132,7 +135,7 @@ export default function Home() {
 
                             <div className="relative">
                                 {/* Clear band where the artwork reads as a wide showcase. */}
-                                <div className="h-[19vh] min-h-[120px] sm:h-[21vh] lg:h-[23vh]" aria-hidden="true" />
+                                <div className="h-[19svh] min-h-[120px] sm:h-[21svh] lg:h-[23svh]" aria-hidden="true" />
 
                                 <p id="hero-kicker" className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#C9A84C]">
                                     {t.hero.kicker}

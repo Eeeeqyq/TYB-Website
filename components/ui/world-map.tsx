@@ -212,9 +212,14 @@ export function WorldMap({ locations }: WorldMapProps) {
             // ── Resize handler ───────────────────────────────────────────
             let resizeTimer: ReturnType<typeof setTimeout>;
             const onResize = () => {
+                // Phones fire resize whenever the browser bar shows or hides on scroll.
+                // Only a width change affects the map.
+                if (wrap.clientWidth === W) return;
                 clearTimeout(resizeTimer);
                 resizeTimer = setTimeout(() => {
-                    if (!cancelled && svgEl) {
+                    if (!cancelled && svgEl && wrap.clientWidth !== W) {
+                        // buildMap() registers fresh listeners, so drop this build's first.
+                        if (hideOnClick) hideOnClick();
                         while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
                         buildMap();
                     }
@@ -227,7 +232,10 @@ export function WorldMap({ locations }: WorldMapProps) {
             hideOnClick = () => {
                 if (tip) tip.style.display = 'none';
                 window.removeEventListener('resize', onResize);
-                if (prevCleanup) prevCleanup();
+                if (prevCleanup) {
+                    prevCleanup();
+                    document.removeEventListener('click', prevCleanup);
+                }
             };
         }
 

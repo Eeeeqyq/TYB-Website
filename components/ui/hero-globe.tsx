@@ -72,8 +72,6 @@ const WIDE_SIDE_OF_WIDTH = 1.075;  // visible sphere then spans ~50% of the cont
  *  bottom by design; the cap only stops short windows from cropping it to a wall. */
 const WIDE_SIDE_MAX_OF_HEIGHT = 2.40;
 const WIDE_SIDE_MIN_OF_WIDTH = 0.78;
-const BAND_SIDE_OF_HEIGHT = 1.05;
-const BAND_SIDE_OF_WIDTH = 1.075;
 /** Below Tailwind's `md`, the globe is its own band under the copy rather than an overlay. */
 const BAND_BREAKPOINT = 768;
 
@@ -95,7 +93,7 @@ const NODE = '#e2e7ec';
  */
 function sideFor(w: number, h: number) {
     if (w < BAND_BREAKPOINT) {
-        return Math.max(h * BAND_SIDE_OF_HEIGHT, w * BAND_SIDE_OF_WIDTH);
+        return h; // the band is sized in page.tsx so the whole height of the sphere fits
     }
     return Math.max(
         w * WIDE_SIDE_MIN_OF_WIDTH,
@@ -160,7 +158,7 @@ export default function HeroGlobe() {
             box.style.height = `${side}px`;
 
             // Cap the pixel ratio: 2 is indistinguishable from 3 here and costs 2.25x.
-            const dpr = Math.min(window.devicePixelRatio || 1, side < 520 ? 1.5 : 2);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = Math.round(side * dpr);
             canvas.height = Math.round(side * dpr);
             canvas.style.width = `${side}px`;
@@ -448,7 +446,8 @@ export default function HeroGlobe() {
         const onResize = () => {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => {
-                if (disposed) return;
+                // Height-only changes on phones (browser bar) leave the band as it was.
+                if (disposed || Math.round(sideFor(layer.clientWidth, layer.clientHeight)) === side) return;
                 measure();
                 draw();
             }, 200);
@@ -487,7 +486,7 @@ export default function HeroGlobe() {
 
     return (
         // Purely decorative: hidden from assistive tech and out of the focus order.
-        <div ref={layerRef} className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div ref={layerRef} className="absolute inset-0 md:overflow-hidden" aria-hidden="true">
             {/* The square box's centre sits on the container's right edge, so exactly
                 half the sphere is inside the viewport and the rest is clipped away. */}
             <div

@@ -107,7 +107,7 @@ export function Header() {
                 className={cn(
                     'sticky top-0 z-50 w-full transition-all duration-200',
                     scrolled
-                        ? 'bg-white/95 supports-[backdrop-filter]:bg-white/80 backdrop-blur-md border-b border-border shadow-sm'
+                        ? 'bg-white lg:bg-white/95 lg:supports-[backdrop-filter]:bg-white/80 lg:backdrop-blur-md border-b border-border shadow-sm'
                         : 'bg-white border-b border-border',
                 )}
             >
